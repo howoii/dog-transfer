@@ -4,6 +4,7 @@ import { api } from "../../api/client";
 import type { NoteFull, NoteUpdatedEvent } from "../../api/types";
 import { getSocket } from "../../socket/socket";
 import { pushToast } from "../../store/toastStore";
+import { useUiStore } from "../../store/uiStore";
 
 type SaveStatus = "idle" | "saving" | "saved" | "error" | "offline";
 
@@ -133,6 +134,17 @@ export function NoteEditor({ noteId }: { noteId: string }) {
     [],
   );
 
+  // 来自归档「粘贴到编辑器」：把归档内容插入当前文本框
+  const pendingInsert = useUiStore((s) => s.pendingInsert);
+  const consumeInsert = useUiStore((s) => s.consumeInsert);
+  const insertNonce = pendingInsert?.nonce;
+  useEffect(() => {
+    if (!pendingInsert || archived || !ready) return;
+    insertAtCursor(pendingInsert.text);
+    consumeInsert();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [insertNonce, ready]);
+
   const archive = useMutation({
     mutationFn: () => api.post(`/api/notes/${noteId}/archive`),
     onSuccess: () => {
@@ -220,29 +232,31 @@ export function NoteEditor({ noteId }: { noteId: string }) {
   }
 
   if (query.isLoading || !ready) {
-    return <p className="text-dim">加载中…</p>;
+    return <p className="text-dim empty">加载中…</p>;
   }
   if (query.isError) {
-    return <p className="text-danger">笔记加载失败</p>;
+    return <p className="text-danger empty">笔记加载失败</p>;
   }
 
   return (
-    <div className="note-editor">
-      <div className="note-editor-bar">
+    <div className="note-card">
+      <div className="note-card-head">
+        <span className="note-card-title">共享文字</span>
         <SaveStatusLabel status={status} archived={archived} />
         <div className="spacer" />
-        <button className="btn btn-ghost" onClick={copy}>
+        <button className="icon-btn" onClick={copy} title="复制全部">
           复制
         </button>
         {!archived && (
-          <button className="btn btn-ghost" onClick={paste}>
+          <button className="icon-btn" onClick={paste} title="从剪贴板粘贴">
             粘贴
           </button>
         )}
         {!archived && (
           <button
-            className="btn btn-ghost"
+            className="icon-btn"
             disabled={archive.isPending}
+            title="归档（归档后只读）"
             onClick={() => {
               if (
                 window.confirm("归档后将不可再编辑，仅能查看和复制。确定归档？")
@@ -264,30 +278,25 @@ export function NoteEditor({ noteId }: { noteId: string }) {
               : "其他设备刚刚更新了此笔记。"}
           </span>
           <div className="note-banner-actions">
-            <button className="btn btn-ghost" onClick={acceptRemote}>
+            <button className="icon-btn" onClick={acceptRemote}>
               采用远端
             </button>
-            <button className="btn btn-ghost" onClick={keepLocal}>
+            <button className="icon-btn" onClick={keepLocal}>
               保留本地并覆盖
             </button>
           </div>
         </div>
       )}
 
-      {archived ? (
-        <>
-          <p className="text-dim">此笔记已归档，只读。</p>
-          <textarea ref={textareaRef} className="note-textarea" value={content} readOnly />
-        </>
-      ) : (
-        <textarea
-          ref={textareaRef}
-          className="note-textarea"
-          value={content}
-          placeholder="在此输入，任意设备的修改会实时同步…"
-          onChange={(e) => onChange(e.target.value)}
-        />
-      )}
+      {archived && <p className="text-dim note-readonly-hint">此笔记已归档，只读。</p>}
+      <textarea
+        ref={textareaRef}
+        className="note-textarea"
+        value={content}
+        readOnly={archived}
+        placeholder="在此输入，任意设备的修改会实时同步…"
+        onChange={(e) => onChange(e.target.value)}
+      />
     </div>
   );
 }
@@ -309,5 +318,5 @@ function SaveStatusLabel({
   };
   const cls =
     status === "error" || status === "offline" ? "text-danger" : "text-dim";
-  return <span className={cls}>{map[status]}</span>;
+  return <span className={`save-status ${cls}`}>{map[status]}</span>;
 }

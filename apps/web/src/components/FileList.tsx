@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api/client";
 import type { FileItem } from "../api/types";
 import { formatTime, humanSize } from "../utils/format";
+import { FileIcon, fileKind } from "./icons";
 
 export function FileList() {
   const qc = useQueryClient();
@@ -26,13 +27,15 @@ export function FileList() {
   const items = query.data?.items ?? [];
 
   return (
-    <section className="card">
-      <div className="card-title">
-        <span>文件列表</span>
-        <span className="badge">{items.length}</span>
+    <section className="list-section">
+      <div className="section-head">
+        <span className="section-title">文件列表</span>
+        <span className="count">{items.length}</span>
       </div>
 
-      {items.length === 0 && <p className="text-dim">还没有文件，上传后会显示在这里。</p>}
+      {items.length === 0 && (
+        <p className="text-dim empty">还没有文件，上传后会显示在这里。</p>
+      )}
 
       <ul className="file-list">
         {items.map((f) => (
@@ -76,6 +79,7 @@ function FileRow({
 
   return (
     <li className="file-item">
+      <FileIcon kind={fileKind(file.displayName, file.mimeType)} />
       <div className="file-main">
         {editing ? (
           <input
@@ -102,13 +106,13 @@ function FileRow({
         </span>
       </div>
       <div className="file-actions">
-        <a className="btn btn-ghost" href={file.downloadUrl} download>
+        <a className="icon-btn" href={file.downloadUrl} download title="下载">
           下载
         </a>
-        <button className="btn btn-ghost" onClick={() => setEditing(true)}>
+        <button className="icon-btn" onClick={() => setEditing(true)} title="重命名">
           重命名
         </button>
-        <button className="btn btn-danger-ghost" onClick={onDelete}>
+        <button className="icon-btn danger" onClick={onDelete} title="删除">
           删除
         </button>
       </div>

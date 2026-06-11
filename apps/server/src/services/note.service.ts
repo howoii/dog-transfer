@@ -160,3 +160,7 @@ export function getArchive(id: string): ArchiveRow | null {
     .get(id) as ArchiveRow | undefined;
   return row ?? null;
 }
+
+export function deleteArchive(id: string): void {
+  getDb().prepare("DELETE FROM note_archives WHERE id = ?").run(id);
+}

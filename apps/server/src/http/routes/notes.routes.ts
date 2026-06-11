@@ -2,6 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import {
   archiveNote,
+  deleteArchive,
   getArchive,
   getNote,
   getOrCreateActiveNote,
@@ -121,4 +122,13 @@ archivesRouter.get("/:id", (req, res) => {
     throw new AppError("NOTE_NOT_FOUND", "归档不存在");
   }
   res.json({ archive: fullArchive(archive) });
+});
+
+// 删除归档快照。幂等：不存在也返回成功。
+archivesRouter.delete("/:id", (req, res) => {
+  if (getArchive(req.params.id)) {
+    deleteArchive(req.params.id);
+    emitMain("note:list-changed", { reason: "archive-deleted", id: req.params.id });
+  }
+  res.json({ ok: true });
 });

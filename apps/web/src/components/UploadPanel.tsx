@@ -32,14 +32,14 @@ export function UploadPanel() {
   }, [uppy, qc]);
 
   return (
-    <section className="card">
-      <div className="card-title">上传文件</div>
+    <div className="uploader">
       <Dashboard
         uppy={uppy}
-        height={300}
+        theme="dark"
+        height={240}
         width="100%"
         proudlyDisplayPoweredByUppy={false}
-        note="拖拽或选择文件上传，支持断点续传"
+        note="支持大文件断点续传"
         locale={{
           strings: {
             dropPasteFiles: "把文件拖到这里，或%{browseFiles}",
@@ -47,6 +47,6 @@ export function UploadPanel() {
           },
         }}
       />
-    </section>
+    </div>
   );
 }
