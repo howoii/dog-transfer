@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api/client";
 import type { Device } from "../api/types";
 
-export function DeviceList() {
+export function DeviceList({ canManage = false }: { canManage?: boolean }) {
   const qc = useQueryClient();
   const query = useQuery({
     queryKey: ["devices"],
@@ -36,7 +36,7 @@ export function DeviceList() {
               </span>
               <span className="text-dim device-ip">{d.ip ?? "-"}</span>
             </div>
-            {!d.isCurrent && (
+            {canManage && !d.isCurrent && (
               <button
                 className="btn btn-danger-ghost"
                 onClick={() => kick.mutate(d.id)}

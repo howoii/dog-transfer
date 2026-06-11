@@ -55,7 +55,7 @@ export function HomePage() {
       <main className="app-grid">
         <div className="col">
           {isHost && <QrPanel />}
-          <DeviceList />
+          <DeviceList canManage={isHost} />
         </div>
         <div className="col">
           <UploadPanel />
