@@ -43,11 +43,7 @@ export function FileList() {
             key={f.id}
             file={f}
             onRename={(displayName) => rename.mutate({ id: f.id, displayName })}
-            onDelete={() => {
-              if (window.confirm(`确定删除「${f.displayName}」吗？`)) {
-                remove.mutate(f.id);
-              }
-            }}
+            onDelete={() => remove.mutate(f.id)}
           />
         ))}
       </ul>

@@ -10,9 +10,11 @@ function createUppy() {
   return new Uppy({ autoProceed: false }).use(Tus, {
     endpoint: "/api/uploads",
     withCredentials: true,
-    retryDelays: [0, 1000, 3000, 5000],
-    // 6MB 分片，兼顾大文件吞吐与断点续传粒度
-    chunkSize: 6 * 1024 * 1024,
+    retryDelays: [0, 1000, 3000, 5000, 10000],
+    // 不设置 chunkSize：使用 tus 默认的单请求流式上传整个文件。
+    // 移动端（尤其 iOS Safari）在同一 keep-alive 连接上串行发送多个分片 PATCH 时，
+    // 后续请求容易卡住（需暂停/继续重建连接才恢复）。单请求流式上传可规避该问题，
+    // 断点续传依旧可用：中断后客户端会 HEAD 获取服务端 offset 再续传。
   });
 }
 

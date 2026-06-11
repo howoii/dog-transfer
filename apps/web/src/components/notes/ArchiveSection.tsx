@@ -100,9 +100,7 @@ function ArchiveViewer({ id }: { id: string }) {
         <button
           className="icon-btn danger"
           disabled={remove.isPending}
-          onClick={() => {
-            if (window.confirm("确定删除此归档？")) remove.mutate();
-          }}
+          onClick={() => remove.mutate()}
         >
           删除
         </button>
