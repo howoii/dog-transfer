@@ -27,8 +27,10 @@ export function useRealtime(enabled: boolean): void {
       void qc.invalidateQueries({ queryKey: ["files"] });
     const invalidateDevices = () =>
       void qc.invalidateQueries({ queryKey: ["devices"] });
-    const invalidateNotes = () =>
-      void qc.invalidateQueries({ queryKey: ["notes"] });
+    const invalidateNotes = () => {
+      void qc.invalidateQueries({ queryKey: ["note"] });
+      void qc.invalidateQueries({ queryKey: ["note-archives"] });
+    };
 
     socket.on("connect", onConnect);
     socket.on("disconnect", onDisconnect);

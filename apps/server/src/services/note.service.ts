@@ -50,6 +50,16 @@ export function getNote(id: string): NoteRow | null {
   return row ?? null;
 }
 
+/** 取当前唯一活动笔记；没有则自动创建一个空笔记（单笔记模型）。 */
+export function getOrCreateActiveNote(): NoteRow {
+  const existing = getDb()
+    .prepare(
+      "SELECT * FROM notes WHERE archived = 0 ORDER BY updated_at DESC LIMIT 1",
+    )
+    .get() as NoteRow | undefined;
+  return existing ?? createNote();
+}
+
 /** 活跃（未归档）笔记，最近更新优先。 */
 export function listActiveNotes(): NoteRow[] {
   return getDb()

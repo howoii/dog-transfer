@@ -2,10 +2,9 @@ import { Router } from "express";
 import { z } from "zod";
 import {
   archiveNote,
-  createNote,
   getArchive,
   getNote,
-  listActiveNotes,
+  getOrCreateActiveNote,
   listArchives,
   notePreview,
   updateNote,
@@ -22,17 +21,6 @@ export const archivesRouter: Router = Router();
 
 notesRouter.use(requireAuth);
 archivesRouter.use(requireAuth);
-
-function summary(n: NoteRow) {
-  return {
-    id: n.id,
-    title: n.title,
-    contentPreview: notePreview(n.content),
-    version: n.version,
-    archived: Boolean(n.archived),
-    updatedAt: n.updated_at,
-  };
-}
 
 function fullNote(n: NoteRow) {
   return {
@@ -67,16 +55,9 @@ function fullArchive(a: ArchiveRow) {
   };
 }
 
-notesRouter.get("/", (_req, res) => {
-  res.json({ items: listActiveNotes().map(summary) });
-});
-
-const createBody = z.object({ title: z.string().trim().max(120).optional() });
-
-notesRouter.post("/", (req, res) => {
-  const { title } = parseBody(createBody, req.body ?? {});
-  const note = createNote(title);
-  emitMain("note:list-changed", { reason: "created", noteId: note.id });
+// 单笔记模型：返回（或自动创建）当前唯一活动笔记
+notesRouter.get("/current", (_req, res) => {
+  const note = getOrCreateActiveNote();
   res.json({ note: fullNote(note) });
 });
 
@@ -117,9 +98,14 @@ notesRouter.put("/:id", (req, res) => {
 
 notesRouter.post("/:id/archive", (req, res) => {
   const note = archiveNote(req.params.id, req.device?.id ?? null);
-  emitMain("note.archived", { noteId: note.id });
-  emitMain("note:list-changed", { reason: "archived", noteId: note.id });
-  res.json({ note: fullNote(note) });
+  // 归档后立即创建新的空白活动笔记，保证各端收敛到同一个新笔记
+  const fresh = getOrCreateActiveNote();
+  emitMain("note:list-changed", {
+    reason: "archived",
+    noteId: note.id,
+    currentNoteId: fresh.id,
+  });
+  res.json({ note: fullNote(note), current: fullNote(fresh) });
 });
 
 // 归档快照
