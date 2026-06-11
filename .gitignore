@@ -1,0 +1,15 @@
+node_modules/
+dist/
+*.log
+
+# 运行期数据（不纳入版本库）
+runtime/data/
+runtime/storage/
+runtime/logs/
+
+# 本地配置（保留示例 config.example.json）
+runtime/config/config.json
+
+.DS_Store
+*.local
+.vite/

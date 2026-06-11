@@ -1,0 +1,9 @@
+packages:
+  - "apps/*"
+
+confirmModulesPurge: false
+verifyDepsBeforeRun: false
+
+# esbuild 的二进制由平台包 @esbuild/<platform> 提供，无需运行其构建脚本
+allowBuilds:
+  esbuild: false
